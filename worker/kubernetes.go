@@ -14,6 +14,7 @@ import (
 	k8sbackend "github.com/ohsu-comp-bio/funnel/compute/kubernetes"
 	"github.com/ohsu-comp-bio/funnel/logger"
 	"github.com/ohsu-comp-bio/funnel/tes"
+	"github.com/ohsu-comp-bio/funnel/util/k8sutil"
 	v1 "k8s.io/api/batch/v1"
 	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -21,7 +22,6 @@ import (
 	"k8s.io/client-go/kubernetes"
 	"k8s.io/client-go/kubernetes/scheme"
 	batchv1 "k8s.io/client-go/kubernetes/typed/batch/v1"
-	"k8s.io/client-go/rest"
 	"mvdan.cc/sh/v3/syntax"
 )
 
@@ -42,6 +42,7 @@ type KubernetesCommand struct {
 	ServiceAccount  string
 	ImagePullPolicy string
 	NeedsPVC        bool
+	APIServerURL    string // Optional override of the Kubernetes API server URL
 	Clientset       kubernetes.Interface
 	Command
 }
@@ -210,7 +211,7 @@ func (kcmd KubernetesCommand) Run(ctx context.Context) error {
 		logger.Debug("No Kubernetes clientset provided, creating in-cluster clientset")
 		var err error
 
-		clientset, err = getKubernetesClientset()
+		clientset, err = getKubernetesClientset(kcmd.APIServerURL)
 		if err != nil {
 			return &K8sSystemErr{
 				Reason:  "ClientsetCreationFailed",
@@ -272,7 +273,7 @@ func (kcmd KubernetesCommand) Run(ctx context.Context) error {
 	}
 
 	logger.Debug("Streaming pod logs", "podName", pod.Name)
-	err = streamPodLogs(ctx, kcmd.JobsNamespace, pod.Name, kcmd.Stdout, kcmd.Stderr)
+	err = streamPodLogs(ctx, kcmd.APIServerURL, kcmd.JobsNamespace, pod.Name, kcmd.Stdout, kcmd.Stderr)
 	if err != nil {
 		return &K8sSystemErr{
 			Reason:  "LogStreamingFailed",
@@ -324,8 +325,8 @@ func (kcmd KubernetesCommand) Run(ctx context.Context) error {
 
 // streamPodLogs streams logs from a pod regardless of its state
 // This works for Running, Succeeded, and Failed pods (as long as they haven't been deleted)
-func streamPodLogs(ctx context.Context, namespace string, podName string, stdout io.Writer, stderr io.Writer) error {
-	clientset, err := getKubernetesClientset()
+func streamPodLogs(ctx context.Context, apiServerURL string, namespace string, podName string, stdout io.Writer, stderr io.Writer) error {
+	clientset, err := getKubernetesClientset(apiServerURL)
 	if err != nil {
 		return fmt.Errorf("getting kubernetes clientset: %v", err)
 	}
@@ -354,7 +355,7 @@ func streamPodLogs(ctx context.Context, namespace string, podName string, stdout
 
 // Deletes the job running the task.
 func (kcmd KubernetesCommand) Stop() error {
-	clientset, err := getKubernetesClientset()
+	clientset, err := getKubernetesClientset(kcmd.APIServerURL)
 	if err != nil {
 		return err
 	}
@@ -563,12 +564,6 @@ func deleteJob(ctx context.Context, clientset kubernetes.Interface, client batch
 	return fmt.Errorf("timed out waiting for job deletion")
 }
 
-func getKubernetesClientset() (*kubernetes.Clientset, error) {
-	kubeconfig, err := rest.InClusterConfig()
-	if err != nil {
-		return nil, err
-	}
-
-	clientset, err := kubernetes.NewForConfig(kubeconfig)
-	return clientset, err
+func getKubernetesClientset(apiServerURL string) (*kubernetes.Clientset, error) {
+	return k8sutil.NewClientset(apiServerURL)
 }

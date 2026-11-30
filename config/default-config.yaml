@@ -430,6 +430,10 @@ Kubernetes:
   # Configure this when using S3Files as PV backend
   S3FilesFilesystemId: ''
 
+  # Optional: URL of the Kubernetes API server.
+  # When empty, the default in-cluster API server address is used.
+  APIServerURL: ''
+
 # -------------------------------------------------------------------------------
 # Storage
 # -------------------------------------------------------------------------------

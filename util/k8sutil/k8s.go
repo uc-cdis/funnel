@@ -10,18 +10,20 @@ import (
 
 // NewK8sClient returns a new Kubernetes client.
 func NewK8sClient(conf *config.Config) (*kubernetes.Clientset, error) {
-	var kubeconfig *rest.Config
-	var err error
+	return NewClientset(conf.Kubernetes.APIServerURL)
+}
 
-	kubeconfig, err = rest.InClusterConfig()
+// NewClientset returns a Kubernetes client built from the in-cluster config.
+// If apiServerURL is non-empty, it overrides the default API server address.
+func NewClientset(apiServerURL string) (*kubernetes.Clientset, error) {
+	kubeconfig, err := rest.InClusterConfig()
 	if err != nil {
 		return nil, fmt.Errorf("building in-cluster kubeconfig: %v", err)
 	}
 
-	clientset, err := kubernetes.NewForConfig(kubeconfig)
-	if err != nil {
-		return nil, err
+	if apiServerURL != "" {
+		kubeconfig.Host = apiServerURL
 	}
 
-	return clientset, nil
+	return kubernetes.NewForConfig(kubeconfig)
 }

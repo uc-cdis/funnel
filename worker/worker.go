@@ -44,6 +44,8 @@ type Executor struct {
 	Namespace string
 	// Funnel Worker + Executor namespace
 	JobsNamespace string
+	// Optional Kubernetes API server URL override
+	APIServerURL string
 	// Kubernetes service account name
 	ServiceAccount string
 	// Kubernetes service account template
@@ -243,6 +245,7 @@ func (r *DefaultWorker) Run(pctx context.Context) (runerr error) {
 					TaskTemplate:    r.Executor.Template,
 					Namespace:       r.Executor.Namespace,
 					JobsNamespace:   r.Executor.JobsNamespace,
+					APIServerURL:    r.Executor.APIServerURL,
 					Resources:       resources,
 					ResourceLimits:  resourceLimits,
 					Command:         command,

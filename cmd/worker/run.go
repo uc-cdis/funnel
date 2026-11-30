@@ -80,6 +80,7 @@ func NewWorker(ctx context.Context, conf *config.Config, log *logger.Logger, opt
 		executor.Backend = "kubernetes"
 		executor.Template = conf.Kubernetes.ExecutorTemplate
 		executor.Namespace = conf.Kubernetes.Namespace
+		executor.APIServerURL = conf.Kubernetes.APIServerURL
 		executor.JobsNamespace = conf.Kubernetes.JobsNamespace
 		executor.ServiceAccount = conf.Kubernetes.ServiceAccount
 		executor.Resources = conf.Kubernetes.Resources

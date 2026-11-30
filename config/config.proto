@@ -367,6 +367,10 @@ message Kubernetes {
 
   // Configure this when using S3Files as PV backend
   string S3FilesFilesystemId = 20;
+
+  // Optional URL of the Kubernetes API server.
+  // When empty, the default in-cluster API server address is used.
+  string APIServerURL = 21;
 }
 
 // KubernetesResources describes default and maximum resource limits for Kubernetes tasks.
