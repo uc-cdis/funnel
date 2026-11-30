@@ -550,6 +550,10 @@
         "S3FilesFilesystemId": {
           "type": "string",
           "title": "Configure this when using S3Files as PV backend"
+        },
+        "APIServerURL": {
+          "type": "string",
+          "description": "Optional URL of the Kubernetes API server.\nWhen empty, the default in-cluster API server address is used."
         }
       },
       "description": "Kubernetes describes the configuration for the Kubernetes compute backend."
