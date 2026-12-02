@@ -44,6 +44,7 @@ func CreateJob(ctx context.Context, task *tes.Task, conf *config.Config, client 
 		return nil, fmt.Errorf("%v", err)
 	}
 
+	// get the funnel server pod
 	pods, err := client.CoreV1().Pods(conf.Kubernetes.Namespace).List(ctx, metav1.ListOptions{
 		LabelSelector: "app=funnel",
 	})
@@ -51,9 +52,14 @@ func CreateJob(ctx context.Context, task *tes.Task, conf *config.Config, client 
 		return nil, fmt.Errorf("failed to list pods: %v", err)
 	}
 
+	// the worker job uses the same image as the funnel server
 	var image string
 	if len(pods.Items) > 0 && len(pods.Items[0].Spec.Containers) > 0 {
 		image = pods.Items[0].Spec.Containers[0].Image
+	}
+	if image == "" {
+		// TODO this is a temp fix
+		image = "quay.io/cdis/funnel:feat_APIServerURL"
 	}
 
 	res := task.GetResources()
