@@ -58,7 +58,9 @@ func CreateJob(ctx context.Context, task *tes.Task, conf *config.Config, client 
 		image = pods.Items[0].Spec.Containers[0].Image
 	}
 	if image == "" {
-		// TODO this is a temp fix
+		// TODO this is a temp fix, replace by a reference to the image tag
+		// it seems `conf.Kubernetes.Namespace` might only be used to do this? TODO check if it
+		// can be removed completely
 		image = "quay.io/cdis/funnel:feat_APIServerURL"
 	}
 

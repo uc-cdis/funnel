@@ -394,6 +394,7 @@ var podWarningEventReasons = []string{
 	"ErrImagePull",     // explicit image-pull error
 	"ImagePullBackOff", // image pull back-off
 	"StartError",       // OCI runtime / entrypoint errors
+	"FailedScheduling", // pod could not be placed on a node
 }
 
 // FetchPodWarningEvents returns Warning events for the given pods whose reason
@@ -692,7 +693,11 @@ func (b *Backend) reconcileJob(ctx context.Context, j *v1.Job, disableCleanup bo
 
 		if schedulingTimeout != nil && b.isJobSchedulingTimedOut(schedulingTimeout.AsDuration(), pods) {
 			b.log.Debug("reconcile: worker pod scheduling timed out.", "taskID", jobName)
-			b.writeSystemError(ctx, jobName, map[string]string{"error": "worker pod scheduling timed out"}, "")
+			errDetail := "worker pod scheduling timed out"
+			if podEvents := FetchPodWarningEvents(ctx, b.client, b.conf.Kubernetes.JobsNamespace, pods); podEvents != "" {
+				errDetail = fmt.Sprintf("%s\n%s", errDetail, podEvents)
+			}
+			b.writeSystemError(ctx, jobName, map[string]string{"error": errDetail}, "")
 			b.cleanResourcesIfEnabled(ctx, jobName, disableCleanup)
 		}
 

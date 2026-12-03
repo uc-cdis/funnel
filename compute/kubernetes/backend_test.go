@@ -993,6 +993,20 @@ func TestFetchPodWarningEvents(t *testing.T) {
 			wantContain: []string{`StartError: exec: "badcmd": executable file not found in $PATH`},
 		},
 		{
+			name:    "FailedScheduling → no matching node",
+			podName: "pod-1",
+			events: []corev1.Event{
+				{
+					ObjectMeta:     metav1.ObjectMeta{Name: "ev7", Namespace: ns},
+					InvolvedObject: corev1.ObjectReference{Name: "pod-1"},
+					Type:           "Warning",
+					Reason:         "FailedScheduling",
+					Message:        "0/3 nodes are available: 3 node(s) didn't match Pod's node affinity/selector.",
+				},
+			},
+			wantContain: []string{"FailedScheduling: 0/3 nodes are available"},
+		},
+		{
 			name:    "duplicate events → deduplicated",
 			podName: "pod-1",
 			events: []corev1.Event{
