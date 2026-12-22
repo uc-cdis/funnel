@@ -23,12 +23,16 @@ type S3WriteMount struct {
 	Prefix   string
 	Root     string
 	Timeout  time.Duration
+	// SkipPublicationCheck completes the put after the mount copy without
+	// polling S3.
+	SkipPublicationCheck bool `json:",omitempty"`
 }
 
 type mountedS3Writer struct {
-	mount        mountedS3Reader
-	timeout      time.Duration
-	pollInterval time.Duration
+	mount                mountedS3Reader
+	timeout              time.Duration
+	pollInterval         time.Duration
+	skipPublicationCheck bool
 }
 
 func ValidateS3WriteMounts(mounts []S3WriteMount) error {
@@ -203,6 +207,10 @@ func (s3 *GenericS3) waitForMountedOutput(ctx context.Context, raw string, expec
 	u, err := s3.parse(raw)
 	if err != nil {
 		return nil, err
+	}
+	if s3.mountedWrite.skipPublicationCheck {
+		// Trust the mount driver to publish; report the local copy's size.
+		return &Object{URL: raw, Name: u.path, Size: expected}, nil
 	}
 	for {
 		if err := ctx.Err(); err != nil {

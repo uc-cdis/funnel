@@ -104,11 +104,12 @@ func resolveS3WriteMounts(backends []*config.GenericS3Storage, mountsByVolume ma
 			}
 		}
 		writeMounts = append(writeMounts, storage.S3WriteMount{
-			Endpoint: backend.Endpoint,
-			Bucket:   backend.Bucket,
-			Prefix:   backend.MountedWrite.Prefix,
-			Root:     mount.MountPath,
-			Timeout:  timeout,
+			Endpoint:             backend.Endpoint,
+			Bucket:               backend.Bucket,
+			Prefix:               backend.MountedWrite.Prefix,
+			Root:                 mount.MountPath,
+			Timeout:              timeout,
+			SkipPublicationCheck: backend.MountedWrite.SkipPublicationCheck,
 		})
 	}
 	if err := storage.ValidateS3WriteMounts(writeMounts); err != nil {

@@ -74,6 +74,26 @@ func TestMountedWriteWaitsForRemoteExistenceAndSize(t *testing.T) {
 	}
 }
 
+func TestMountedWriteSkipPublicationCheckMakesNoS3Requests(t *testing.T) {
+	var requests atomic.Int32
+	mux, backend, root := mountedWriterFixture(t, func(w http.ResponseWriter, r *http.Request) {
+		requests.Add(1)
+		w.WriteHeader(http.StatusForbidden)
+	})
+	backend.mountedWrite.skipPublicationCheck = true
+	obj, err := mux.Put(context.Background(), "s3://bucket/results/out.txt", publicationFile(t, "output"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	data, err := os.ReadFile(filepath.Join(root, "out.txt"))
+	if err != nil || string(data) != "output" {
+		t.Fatalf("mounted bytes %q: %v", data, err)
+	}
+	if requests.Load() != 0 || obj.Size != 6 {
+		t.Fatalf("skip publication check: %+v, S3 requests %d", obj, requests.Load())
+	}
+}
+
 func TestMountedWriteAcceptsSameSizedStaleObjectAndEmptyFile(t *testing.T) {
 	for _, content := range []string{"new bytes", ""} {
 		t.Run(fmt.Sprintf("size-%d", len(content)), func(t *testing.T) {

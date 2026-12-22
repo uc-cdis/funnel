@@ -131,7 +131,7 @@ func NewWorkerMux(conf *config.Config, mounts []S3ReadMount, writes ...S3WriteMo
 			return nil, err
 		}
 		prefix := strings.TrimSuffix("s3://"+mount.Bucket+"/"+mount.Prefix, "/")
-		target.mountedWrite = &mountedS3Writer{mount: mountedS3Reader{prefix: prefix, root: mount.Root}, timeout: mount.Timeout, pollInterval: 2 * time.Second}
+		target.mountedWrite = &mountedS3Writer{mount: mountedS3Reader{prefix: prefix, root: mount.Root}, timeout: mount.Timeout, pollInterval: 2 * time.Second, skipPublicationCheck: mount.SkipPublicationCheck}
 	}
 	return mux, nil
 }

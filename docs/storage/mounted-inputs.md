@@ -106,6 +106,10 @@ After a failed or canceled copy, Funnel attempts to remove its temporary file an
 
 This check proves that S3 reports an object with the expected size. It does not compare file contents, checksums, or object versions. A same-sized object left by an earlier task can satisfy the check. Set `MountedWrite.Timeout` to bound polling. The example's `2700s` timeout is 45 minutes. The default is three hours, and the worker polls every two seconds. An explicit timeout must be positive. Task cancellation also stops the wait.
 
-The GenericS3 credentials must allow `HeadObject` for mounted destinations. They do not need upload permission for an output handled by the mount. An output URL that does not match the configured endpoint, bucket, and prefix follows the regular GenericS3 API upload path, which requires upload permission. Outputs do not use a `MountedRead` setting.
+To turn this check off, set `MountedWrite.SkipPublicationCheck: true`. The worker then marks an output done as soon as it finishes copying the file into the mount, and it never contacts S3. Funnel no longer knows whether the file reached the bucket. A task can finish before its outputs appear in S3, or even if they never appear. The output log shows the local file size but no ETag. `Timeout` still limits how long the copy can take.
+
+This setting is for deployments where the worker can't reach S3 and something else checks the outputs. For example, a gateway service in front of Funnel might be the only component with S3 access. When Funnel reports a task as complete, the gateway keeps it marked as running until `HeadObject` finds every output in the bucket.
+
+Unless `SkipPublicationCheck` is set, the GenericS3 credentials must allow `HeadObject` for mounted destinations. They do not need upload permission for an output handled by the mount. An output URL that does not match the configured endpoint, bucket, and prefix follows the regular GenericS3 API upload path, which requires upload permission. Outputs do not use a `MountedRead` setting.
 
 Funnel handles directory outputs as individual files. It records successful files in TES output logs and preserves partial successes when another file fails. A timeout, cancellation, or transfer error prevents successful task completion. Retries retain one successful log entry per file after publication succeeds.

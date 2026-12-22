@@ -323,13 +323,17 @@ message S3MountedWrite {
   reserved "WorkerMount";
   // Prefix is bucket-relative. An empty prefix mounts the whole bucket.
   string Prefix = 2;
-  // Timeout bounds object visibility polling after a worker copies output files.
+  // Timeout bounds object publication polling after a worker copies output files.
   // A nil value uses the default timeout.
   google.protobuf.Duration Timeout = 3;
   string Volume = 4;
   oneof MountView {
     string SubPath = 5;
   }
+  // SkipPublicationCheck completes the output after the local mount copy
+  // without polling S3 HeadObject, trusting the mount driver to publish
+  // the object.
+  bool SkipPublicationCheck = 6;
 }
 
 // SwiftStorage configures the OpenStack Swift object storage backend.

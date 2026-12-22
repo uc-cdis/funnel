@@ -86,10 +86,11 @@ func TestKubernetesSchemaFieldCompatibility(t *testing.T) {
 	}
 	writeFields := (&schema.S3MountedWrite{}).ProtoReflect().Descriptor().Fields()
 	for name, number := range map[protoreflect.Name]protoreflect.FieldNumber{
-		"Prefix":  2,
-		"Timeout": 3,
-		"Volume":  4,
-		"SubPath": 5,
+		"Prefix":               2,
+		"Timeout":              3,
+		"Volume":               4,
+		"SubPath":              5,
+		"SkipPublicationCheck": 6,
 	} {
 		field := writeFields.ByName(name)
 		if field == nil || field.Number() != number {

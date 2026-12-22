@@ -857,13 +857,17 @@
         },
         "Timeout": {
           "type": "string",
-          "description": "Timeout bounds object visibility polling after a worker copies output files.\nA nil value uses the default timeout."
+          "description": "Timeout bounds object publication polling after a worker copies output files.\nA nil value uses the default timeout."
         },
         "Volume": {
           "type": "string"
         },
         "SubPath": {
           "type": "string"
+        },
+        "SkipPublicationCheck": {
+          "type": "boolean",
+          "description": "SkipPublicationCheck completes the output after the local mount copy\nwithout polling S3 HeadObject, trusting the mount driver to publish\nthe object."
         }
       },
       "description": "S3MountedWrite configures output publication through a writable Kubernetes worker mount."

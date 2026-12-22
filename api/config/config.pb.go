@@ -2571,16 +2571,20 @@ type S3MountedWrite struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Prefix is bucket-relative. An empty prefix mounts the whole bucket.
 	Prefix string `protobuf:"bytes,2,opt,name=Prefix,proto3" json:"Prefix,omitempty"`
-	// Timeout bounds object visibility polling after a worker copies output files.
+	// Timeout bounds object publication polling after a worker copies output files.
 	// A nil value uses the default timeout.
 	Timeout *durationpb.Duration `protobuf:"bytes,3,opt,name=Timeout,proto3" json:"Timeout,omitempty"`
 	Volume  string               `protobuf:"bytes,4,opt,name=Volume,proto3" json:"Volume,omitempty"`
 	// Types that are valid to be assigned to MountView:
 	//
 	//	*S3MountedWrite_SubPath
-	MountView     isS3MountedWrite_MountView `protobuf_oneof:"MountView"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	MountView isS3MountedWrite_MountView `protobuf_oneof:"MountView"`
+	// SkipPublicationCheck completes the output after the local mount copy
+	// without polling S3 HeadObject, trusting the mount driver to publish
+	// the object.
+	SkipPublicationCheck bool `protobuf:"varint,6,opt,name=SkipPublicationCheck,proto3" json:"SkipPublicationCheck,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
 }
 
 func (x *S3MountedWrite) Reset() {
@@ -2648,6 +2652,13 @@ func (x *S3MountedWrite) GetSubPath() string {
 		}
 	}
 	return ""
+}
+
+func (x *S3MountedWrite) GetSkipPublicationCheck() bool {
+	if x != nil {
+		return x.SkipPublicationCheck
+	}
+	return false
 }
 
 type isS3MountedWrite_MountView interface {
@@ -3723,12 +3734,13 @@ const file_config_config_proto_rawDesc = "" +
 	"\x06Prefix\x18\x02 \x01(\tR\x06Prefix\x12\x16\n" +
 	"\x06Volume\x18\x03 \x01(\tR\x06Volume\x12\x1a\n" +
 	"\aSubPath\x18\x04 \x01(\tH\x00R\aSubPathB\v\n" +
-	"\tMountViewJ\x04\b\x01\x10\x02R\vWorkerMount\"\xb1\x01\n" +
+	"\tMountViewJ\x04\b\x01\x10\x02R\vWorkerMount\"\xe5\x01\n" +
 	"\x0eS3MountedWrite\x12\x16\n" +
 	"\x06Prefix\x18\x02 \x01(\tR\x06Prefix\x123\n" +
 	"\aTimeout\x18\x03 \x01(\v2\x19.google.protobuf.DurationR\aTimeout\x12\x16\n" +
 	"\x06Volume\x18\x04 \x01(\tR\x06Volume\x12\x1a\n" +
-	"\aSubPath\x18\x05 \x01(\tH\x00R\aSubPathB\v\n" +
+	"\aSubPath\x18\x05 \x01(\tH\x00R\aSubPath\x122\n" +
+	"\x14SkipPublicationCheck\x18\x06 \x01(\bR\x14SkipPublicationCheckB\v\n" +
 	"\tMountViewJ\x04\b\x01\x10\x02R\vWorkerMount\"\xa0\x02\n" +
 	"\fSwiftStorage\x12\x1a\n" +
 	"\bDisabled\x18\x01 \x01(\bR\bDisabled\x12\x1a\n" +
